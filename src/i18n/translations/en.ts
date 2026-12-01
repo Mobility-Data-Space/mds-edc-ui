@@ -445,6 +445,8 @@ export const en = {
       emptyCounterPartyUrl:
         "Please enter a connector endpoint to fetch its catalog.",
       participantDid: "Participant DID",
+      participantDidRequired:
+        "Participant DID is required to browse this connector's catalog.",
       advertisedConnectors: "Advertised Connectors",
       noAdvertisedConnectors:
         "This participant advertises no connectors in its DID document. Enter a connector endpoint.",

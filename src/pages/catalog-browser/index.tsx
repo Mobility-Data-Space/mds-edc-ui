@@ -162,6 +162,13 @@ export default function CatalogPage() {
     (isDcp && counterPartyId) || ADDRESS_ONLY_COUNTERPARTY_ID;
   // The endpoint is typed only when the DID does not advertise a connector.
   const showEndpointInput = !isDiscovering && discoveredConnectors.length === 0;
+  const isMissingDid = isDcp && !counterPartyId;
+  const canRequestCatalog = !!connector && !!counterPartyAddress && !isMissingDid;
+  const participantDidError =
+    discoveryError ||
+    (isMissingDid && counterPartyAddress
+      ? translator("catalog.participantDidRequired")
+      : "");
 
   const client = useEdcConnectorClient({ management: proxyConnectorManagement });
 
@@ -193,10 +200,10 @@ export default function CatalogPage() {
       }
     }
 
-    if (connector && counterPartyAddress) {
+    if (canRequestCatalog) {
       showCatalog(counterPartyAddress);
     }
-  }, [connector, counterPartyAddress, effectiveCounterPartyId, client, translator, showSnackbar]);
+  }, [canRequestCatalog, counterPartyAddress, effectiveCounterPartyId, client, translator, showSnackbar]);
 
   const openDataOfferDialog = (dataset: Dataset) => {
     setIsDataOfferDialogOpen(true);
@@ -237,7 +244,7 @@ export default function CatalogPage() {
           navigate={navigate}
           currentPage={currentPage}
           firstPage={0}
-          shouldFetch={!!connector && !!counterPartyAddress}
+          shouldFetch={canRequestCatalog}
         >
           <div className={`w-full grid ${isDcp ? "grid-cols-2" : "grid-cols-1"} gap-x-3.5 pt-4 items-start`}>
             {isDcp && (
@@ -249,7 +256,7 @@ export default function CatalogPage() {
                 label={<T string="catalog.participantDid" />}
                 placeholder="did:web:provider.example.com"
                 value={counterPartyIdToSearch || null}
-                error={discoveryError}
+                error={participantDidError}
                 slotProps={{
                   inputLabel: {
                     shrink: true,
