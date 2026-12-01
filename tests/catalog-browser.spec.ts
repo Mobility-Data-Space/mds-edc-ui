@@ -32,6 +32,7 @@ test.describe("Catalog Browser Tests", () => {
     });
 
     test('Surface an error and stay interactive for an unreachable connector', async ({ page }) => {
+      await catalogPage.fillParticipantDidInput(COUNTER_PARTY_DID);
       const input = page.locator(catalogPage.catalogUrlInputLocator);
       await input.fill(BOGUS_DSP_URL);
 
@@ -144,6 +145,23 @@ test.describe("Catalog Browser Tests", () => {
       await catalogPage.fillParticipantDidInput('did:web:other.example');
       await expect(page.getByText('advertises no connectors')).toBeVisible({ timeout: 10_000 });
       await expect(urlInput).toHaveValue(COUNTER_PARTY_ADDRESS);
+    });
+
+    test('Requires a participant DID before requesting the catalog', async ({ page }) => {
+      catalogPage = new CatalogBrowserPage(page);
+      await catalogPage.navigate();
+      const catalogRequest = page.waitForRequest('**/connector/management/v4/catalog**', { timeout: 5_000 });
+
+      await page.locator(catalogPage.catalogUrlInputLocator).fill(COUNTER_PARTY_ADDRESS);
+
+      await expect(page.getByText('Participant DID is required')).toBeVisible({ timeout: 10_000 });
+      await expect(catalogRequest).rejects.toThrow();
+      await expect(await catalogPage.getToastMessage("error")).toBeHidden();
+
+      await catalogPage.fillParticipantDidInput(COUNTER_PARTY_DID);
+      await expect(page.locator(catalogPage.catalogItemLocator).first()).toBeVisible({ timeout: 30_000 });
+      await expect(page.getByText('Participant DID is required')).toBeHidden();
+      await expect(await catalogPage.getToastMessage("error")).toBeHidden();
     });
   });
 
