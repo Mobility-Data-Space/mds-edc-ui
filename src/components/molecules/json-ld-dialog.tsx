@@ -1,7 +1,6 @@
 import { DeleteDialog } from "@/components/molecules/delete-dialog";
 import { useAppSnackbar } from "@/hooks/use-app-snackbar";
 import { T, useTranslator } from "@/i18n";
-import { contextToCompact } from "@/jsonld/context";
 import {
   containsSensitiveData,
   maskSensitiveData,
@@ -18,7 +17,6 @@ import {
   Tooltip,
 } from "@mui/material";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import jsonld, { JsonLdDocument } from "jsonld";
 import dynamic from "next/dynamic";
 import React, { ReactNode, useEffect, useState } from "react";
 import { ReactJsonViewProps } from "react-json-view";
@@ -76,11 +74,19 @@ export function JsonLdDialog({
   };
 
   useEffect(() => {
-    jsonld.compact(jsonLdObject as JsonLdDocument, contextToCompact).then((compacted) => {
-      const newValue = { ...compacted };
-      delete newValue["@context"];
-      setCleanJson(newValue);
-    });
+    // Connector responses are already compacted; the clean view only hides the context.
+    const withoutContext = (value: unknown): unknown => {
+      if (Array.isArray(value)) {
+        return value.map(withoutContext);
+      }
+      if (value && typeof value === "object") {
+        return Object.fromEntries(
+          Object.entries(value).filter(([key]) => key !== "@context"),
+        );
+      }
+      return value;
+    };
+    setCleanJson(withoutContext(jsonLdObject) as object);
   }, [jsonLdObject]);
 
   useEffect(() => {

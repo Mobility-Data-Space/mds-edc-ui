@@ -1,3 +1,4 @@
+import { first, withFullIris } from "@/jsonld/accessors";
 import React from "react";
 import { T } from "@/i18n";
 import { Asset, Constraint } from "@think-it-labs/edc-connector-client";
@@ -32,7 +33,7 @@ export default function ContractAgreementDetails({
   transferProcesses,
   counterPartyAddress,
 }: ContractAgreementDetailsProps) {
-  const description = readValue(asset.properties, ASSET_DESCRIPTION);
+  const description = readValue(withFullIris(asset.properties), ASSET_DESCRIPTION);
   const [contractAgreementFields, assetFields] = [
     contractAgreementFieldsToShow(
       contractAgreement,
@@ -66,12 +67,14 @@ export default function ContractAgreementDetails({
             <T string="contractAgreements.contractPolicy" />
           </Typography>
           <PolicyConstraintShow
-            constraints={removeJsonLdSchemaFromProperties<
-              { constraint: Constraint[] }[]
-            >(
-              contractAgreement.policy?.permissions,
-            ).map((p) => p.constraint)[0]}
-            jsonLdObject={contractAgreement?.policy?.permissions}
+            constraints={
+              first(
+                removeJsonLdSchemaFromProperties<
+                  { constraint: Constraint[] } | { constraint: Constraint[] }[]
+                >(contractAgreement.policy?.permission),
+              )?.constraint ?? []
+            }
+            jsonLdObject={contractAgreement?.policy?.permission}
             jsonLdDialogTitle={
               <TitleWithIcon
                 icon={

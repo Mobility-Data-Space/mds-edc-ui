@@ -1,3 +1,4 @@
+import { withFullIris } from "@/jsonld/accessors";
 import { AssetIcon } from "@/components/atoms/asset-icon";
 import { TitleWithIcon } from "@/components/atoms/title-with-icon";
 import { DeleteDialog } from "@/components/molecules/delete-dialog";
@@ -66,7 +67,7 @@ export default function AssetDialog({
   contentStyle = {},
 }: AssetDialogProps) {
   const id = asset["@id"];
-  const title = readValue(asset.properties, ASSET_TITLE) || "";
+  const title = readValue(withFullIris(asset.properties), ASSET_TITLE) || "";
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const { translator } = useTranslator();
 

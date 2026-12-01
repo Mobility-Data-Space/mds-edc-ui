@@ -4,6 +4,7 @@ import {
   JsonLdObject,
 } from "@think-it-labs/edc-connector-client";
 import { PROTOCOL_PATH } from "@/constants/catalog";
+import { getId, withFullIris } from "@/jsonld/accessors";
 
 // A JSON-LD value node, or (in expanded form) an array of them.
 type ValueNode = {
@@ -20,7 +21,7 @@ export const datasetToAsset = (dataset: Dataset): Asset => {
   // TODO: dataSet type
   return {
     ["@id"]: dataset["@id"],
-    properties: dataset.properties || { ...dataset },
+    properties: withFullIris(dataset.properties || { ...dataset }),
     dataAddress: dataset.dataAddress || {},
     privateProperties: dataset.privateProperties || {},
   } as Asset;
@@ -80,8 +81,7 @@ export const convertOdrlToJsonHtml = (
   const processedJson = json as OdrlNode;
 
   if (!!processedJson.action) {
-    const action = processedJson.action[0] || processedJson.action;
-    const value = action["@id"];
+    const value = getId(processedJson.action);
     return `Action${valueDelimiter}:${valueDelimiter}${value}`;
   }
 

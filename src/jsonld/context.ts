@@ -58,12 +58,6 @@ const contextsList = [
 
 export const contextToCompact: { [key: string]: string } = {};
 
-export const contextWithNoPrefixToCompact: { [key: string]: string } = {};
-
 contextsList.forEach((context) => {
   contextToCompact[context.prefix.replace(":", "")] = context.value;
-});
-
-contextsList.forEach((context) => {
-  contextWithNoPrefixToCompact[context.value] = context.value;
 });

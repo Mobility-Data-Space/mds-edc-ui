@@ -6,6 +6,7 @@ import { proxyConnectorManagement } from "@/constants/proxy";
 import { useAppSnackbar } from "@/hooks/use-app-snackbar";
 import { T, useTranslator } from "@/i18n";
 import { removeJsonLdSchemaFromProperties } from "@/utilities/catalog";
+import { first } from "@/jsonld/accessors";
 import { createNegotiationRequest } from "@/utilities/contract-negotiations";
 import { extractEdcErrorMessage } from "@/utilities/edc-error";
 import { Button, Icon, Tooltip } from "@mui/material";
@@ -53,7 +54,7 @@ export default function DataOfferDetails({
         onNegotiateSuccess();
         setNegotiateContractIsOpen((prev) => ({
           ...prev,
-          [offer["@id"]]: false,
+          [offer["@id"] as string]: false,
         }));
         showSnackbar({
           type: "success",
@@ -90,11 +91,13 @@ export default function DataOfferDetails({
               </div>
               <PolicyConstraintShow
                 constraints={
-                  removeJsonLdSchemaFromProperties<{
-                    permission: { constraint: Constraint[] }[];
-                  }>(offer)?.permission.map(
-                    (p) => p.constraint,
-                  )[0]
+                  first(
+                    removeJsonLdSchemaFromProperties<{
+                      permission?:
+                        | { constraint: Constraint[] }
+                        | { constraint: Constraint[] }[];
+                    }>(offer)?.permission,
+                  )?.constraint ?? []
                 }
                 jsonLdObject={offer}
                 jsonLdDialogTitle={
@@ -133,7 +136,7 @@ export default function DataOfferDetails({
                       onClick={() =>
                         setNegotiateContractIsOpen((prev) => ({
                           ...prev,
-                          [offer["@id"]]: true,
+                          [offer["@id"] as string]: true,
                         }))
                       }
                     >
@@ -144,11 +147,11 @@ export default function DataOfferDetails({
               </div>
 
               <ConfirmDialog
-                open={negotiateContractIsOpen[offer["@id"]] || false}
+                open={negotiateContractIsOpen[offer["@id"] as string] || false}
                 onClose={() =>
                   setNegotiateContractIsOpen((prev) => ({
                     ...prev,
-                    [offer["@id"]]: false,
+                    [offer["@id"] as string]: false,
                   }))
                 }
                 onConfirm={() => onNegotiateConfirm(offer)}

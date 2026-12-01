@@ -1,3 +1,4 @@
+import { literals, withFullIris } from "@/jsonld/accessors";
 import React, { useMemo } from "react";
 import { Chip } from "@mui/material";
 import Divider from "@mui/material/Divider";
@@ -20,8 +21,9 @@ export default function AssetDetails({
   participantId,
   connectorEndpoint,
 }: AssetDetailsProps) {
-  const keywords = asset.properties[ASSET_KEYWORDS] || [];
-  const description = readValue(asset.properties, ASSET_DESCRIPTION);
+  const properties = withFullIris(asset.properties);
+  const keywords = literals(properties[ASSET_KEYWORDS]);
+  const description = readValue(properties, ASSET_DESCRIPTION);
   const dataAddressTitle = assetDataAddressFieldsTitle(asset);
 
   const [shownFields, dataAddress, privateFields] = useMemo(
@@ -44,12 +46,12 @@ export default function AssetDetails({
       </div>
       <Divider />
       <div className="flex flex-wrap gap-2">
-        {keywords.map((keyword: { "@value": string }, index: number) => (
+        {keywords.map((keyword: string, index: number) => (
           <Chip
             className="font-medium text-sm !cursor-default"
             color="info"
             clickable
-            label={keyword["@value"]}
+            label={keyword}
             key={index}
           />
         ))}
