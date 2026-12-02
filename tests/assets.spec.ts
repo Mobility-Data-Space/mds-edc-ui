@@ -2,6 +2,7 @@ import {expect, test} from '@playwright/test';
 import {AssetsPage} from './pages/assets-page';
 import {MAX_ITEMS} from '@/constants/lists';
 import {participantConfig} from './utils/tests-config';
+import {dataplaneAddress} from './utils/dataplane-address';
 
 test.describe("Assets Page Tests", () => {
   let assetsPage: AssetsPage;
@@ -93,7 +94,18 @@ test.describe("Assets Page Tests", () => {
         await headers.getByRole('button', { name: 'Show Sensitive Values' }).click();
         await expect(headerValue).toHaveAttribute('type', 'text');
 
+        const requestBody = assetsPage.waitForAssetRequestBody('POST');
         await assetsPage.submitCreateAssetForm();
+
+        expect(dataplaneAddress(await requestBody)).toEqual({
+          type: "HttpData",
+          method: "GET",
+          baseUrl: "https://example.com/api/v1/resource",
+          queryParams: "param1=value1&param2=value2",
+          authKey: "Authorization",
+          authCode: "Bearer token123",
+          "header:Custom-Header": "HeaderValue",
+        });
 
         const successMessage = await assetsPage.waitForToastMessage("success");
         await expect(successMessage).toBeVisible();
@@ -285,6 +297,64 @@ test.describe("Assets Page Tests", () => {
       // Verify the success message is displayed
       const successMessage = await assetsPage.waitForToastMessage("success");
       await expect(successMessage).toBeVisible();
+    });
+
+    const createHttpAssetWithHeader = async () => {
+      await assetsPage.openCreateAssetModal();
+
+      const randomNumber = `${Math.random()}`.replace("0.", "");
+      const assetId = `headers-roundtrip-${randomNumber}`;
+      await assetsPage.fillAssetTitle(`Headers Roundtrip ${randomNumber}`);
+      await assetsPage.fillAssetId(assetId);
+
+      await assetsPage.openAdvancedSection();
+      await assetsPage.fillRequiredAssetFields();
+
+      await assetsPage.openDataSourceSection();
+      await assetsPage.fillHttpURL();
+      await assetsPage.addAdditionalHeaders();
+
+      await assetsPage.submitCreateAssetForm();
+      await expect(await assetsPage.waitForToastMessage("success")).toBeVisible();
+      return assetId;
+    };
+
+    const httpAssetWithHeader = {
+      type: "HttpData",
+      method: "GET",
+      baseUrl: "https://google.com",
+      "header:Custom-Header": "HeaderValue",
+    };
+
+    test("Keeps additional headers of an HTTP asset when the datasource is unchanged", async ({ page }) => {
+      const assetId = await createHttpAssetWithHeader();
+
+      await page.goto(`/assets/${assetId}/edit`);
+      await expect(page.getByRole('textbox', { name: 'Title' })).not.toHaveValue('', { timeout: 30000 });
+
+      const requestBody = assetsPage.waitForAssetRequestBody('PUT');
+      await assetsPage.submitEditAssetForm();
+
+      expect(dataplaneAddress(await requestBody)).toEqual(httpAssetWithHeader);
+      await expect(await assetsPage.waitForToastMessage("success")).toBeVisible();
+    });
+
+    test("Prefills and keeps additional headers of an HTTP asset when editing the datasource", async ({ page }) => {
+      const assetId = await createHttpAssetWithHeader();
+
+      await page.goto(`/assets/${assetId}/edit`);
+      await expect(page.getByRole('textbox', { name: 'Title' })).not.toHaveValue('', { timeout: 30000 });
+      await page.getByRole('radio', { name: 'Available (with data source)' }).check();
+
+      const headers = page.getByTestId('data-address-http-headers');
+      await expect(headers.getByLabel('Key')).toHaveValue('Custom-Header');
+      await expect(headers.getByLabel('Value', { exact: true })).toHaveValue('HeaderValue');
+
+      const requestBody = assetsPage.waitForAssetRequestBody('PUT');
+      await assetsPage.submitEditAssetForm();
+
+      expect(dataplaneAddress(await requestBody)).toEqual(httpAssetWithHeader);
+      await expect(await assetsPage.waitForToastMessage("success")).toBeVisible();
     });
   });
 

@@ -66,6 +66,14 @@ export class ContractAgreementsPage extends BaseListPage {
     await this.page.getByRole('button', { name: 'Initiate Transfer' }).click();
   }
 
+  async waitForTransferRequestBody() {
+    const request = await this.page.waitForRequest((request) =>
+      request.method() === 'POST' &&
+      request.url().includes('/connector/management/v4/transferprocesses') &&
+      !request.url().includes('/connector/management/v4/transferprocesses/'));
+    return JSON.parse(request.postData() || '{}');
+  }
+
   async navigate() {
     await this.page.goto('/contract-agreements');
     await this.waitForApiResponse('/connector/management/v4/contractagreements');

@@ -1,22 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { CreateDataOfferPage } from './pages/create-data-offer-page';
+import { dataplaneAddress } from './utils/dataplane-address';
 
 const unrestrictedSuccessMsg = 'Data offer was published successfully!';
-
-const EDC = "https://w3id.org/edc/v0.0.1/ns/";
-
-// The asset address travels as `dataplaneMetadata.properties`, keys expanded to
-// the EDC namespace; strip it back to short keys for readable assertions.
-const dataplaneAddress = (body: {
-  dataplaneMetadata?: { "@type"?: string; properties?: Record<string, unknown> };
-}) => {
-  expect(body).not.toHaveProperty("dataAddress");
-  expect(body.dataplaneMetadata?.["@type"]).toBe("DataplaneMetadata");
-  return Object.fromEntries(
-    Object.entries(body.dataplaneMetadata?.properties ?? {})
-      .map(([key, value]) => [key.startsWith(EDC) ? key.slice(EDC.length) : key, value]),
-  );
-};
 
 test.describe('Create and Update Kafka Data Offer Tests', () => {
   let createDataOfferPage: CreateDataOfferPage;
