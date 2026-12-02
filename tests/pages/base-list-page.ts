@@ -149,4 +149,19 @@ export class BaseListPage {
     async getPaginationInfo() {
         return this.page.locator(this.paginationPageInfoLocator);
     }
+
+    async addAuthHeaders() {
+        await this.page.getByRole('button', { name: 'Add Authentication' }).click() ;
+        await this.page.getByRole('combobox').filter({ hasText: 'Header With Vault Secret' }).click();
+        await this.page.getByRole('option', { name: 'Header With Value' }).click();
+        await this.page.getByRole('textbox', { name: 'Auth Header Name' }).fill('Authorization');
+        await this.page.locator('#data-address-auth-code').fill('Bearer token123');
+    }
+
+    async addAdditionalHeaders() {
+        await this.page.getByRole('button', { name: 'Add Additional Headers' }).click() ;
+        const headers = this.page.getByTestId('data-address-http-headers');
+        await headers.getByLabel('Key').fill('Custom-Header');
+        await headers.getByLabel('Value', { exact: true }).fill('HeaderValue');
+    }
 }

@@ -33,6 +33,15 @@ import {
   defaultCreateAssetFormData,
 } from "@/domain/asset/model";
 
+const HTTP_HEADER_PREFIX = "header:";
+
+const HTTP_FORM_ONLY_FIELDS = [
+  "headers",
+  "isPull",
+  "addAuthHeaders",
+  "authHeaderType",
+];
+
 export const fromAssetForm = (
   formData: AssetInput,
   organizationName: string,
@@ -233,6 +242,22 @@ export const assetToAssetInput = async (asset: Asset) => {
     }
   }
 
+  if (dataplaneProperties.type === DataAddressTypes.HttpData) {
+    const headerRows = [];
+    for (const [key, value] of Object.entries(dataplaneProperties)) {
+      if (key.startsWith(HTTP_HEADER_PREFIX)) {
+        headerRows.push(
+          toKeyValueInput({ key: key.slice(HTTP_HEADER_PREFIX.length), value }),
+        );
+        delete dataplaneProperties[key];
+      }
+    }
+    dataplaneProperties.headers = headerRows;
+    if (dataplaneProperties.authKey && !dataplaneProperties.addAuthHeaders) {
+      dataplaneProperties.addAuthHeaders = "true";
+    }
+  }
+
   if (typeof dataplaneProperties.queryParams === "string") {
     dataplaneProperties.queryParams = dataplaneProperties.queryParams
       .split("&")
@@ -344,7 +369,7 @@ export const transformDataAddress = (formDataToTransform: DataAddress) => {
           acc: Record<string, string>,
           value: { input: { key: string; value: string } },
         ) => {
-          acc[`header:${value.input.key}`] = value.input.value;
+          acc[`${HTTP_HEADER_PREFIX}${value.input.key}`] = value.input.value;
           return acc;
         },
         {},
@@ -373,8 +398,16 @@ export const transformDataAddress = (formDataToTransform: DataAddress) => {
       resolveAuthHeaderType(formDataToTransform) ===
       AUTH_HEADER_TYPE_VAULT_SECRET;
 
+    const dataAddressFields = Object.fromEntries(
+      Object.entries(formDataToTransform).filter(
+        ([key]) =>
+          !HTTP_FORM_ONLY_FIELDS.includes(key) &&
+          !key.startsWith(HTTP_HEADER_PREFIX),
+      ),
+    );
+
     return removeEmptyFields({
-      ...formDataToTransform,
+      ...dataAddressFields,
       type: DataAddressTypes.HttpData,
       method: formDataToTransform?.method,
       name: formDataToTransform?.name,

@@ -34,21 +34,6 @@ export class AssetsPage extends BaseListPage {
     await this.page.getByRole('textbox', { name: 'Value' }).nth(1).fill('value2');
   }
 
-  async addAuthHeaders() {
-    await this.page.getByRole('button', { name: 'Add Authentication' }).click() ;
-    await this.page.getByRole('combobox').filter({ hasText: 'Header With Vault Secret' }).click();
-    await this.page.getByRole('option', { name: 'Header With Value' }).click();
-    await this.page.getByRole('textbox', { name: 'Auth Header Name' }).fill('Authorization');
-    await this.page.locator('#data-address-auth-code').fill('Bearer token123');
-  }
-
-  async addAdditionalHeaders() {
-    await this.page.getByRole('button', { name: 'Add Additional Headers' }).click() ;
-    const headers = this.page.getByTestId('data-address-http-headers');
-    await headers.getByLabel('Key').fill('Custom-Header');
-    await headers.getByLabel('Value', { exact: true }).fill('HeaderValue');
-  }
-
   async enableProxyBody() {
     await this.page.getByRole('button', {name: 'Request Body'}).click() ;
   }
@@ -199,6 +184,14 @@ export class AssetsPage extends BaseListPage {
 
   async submitCreateAssetForm() {
     await this.page.getByTestId('asset-create-submit').click();
+  }
+
+  async waitForAssetRequestBody(method: 'POST' | 'PUT') {
+    const request = await this.page.waitForRequest((request) =>
+      request.method() === method &&
+      request.url().includes('/connector/management/v4/assets') &&
+      !request.url().includes('/connector/management/v4/assets/'));
+    return JSON.parse(request.postData() || '{}');
   }
 
   async getAssetInList(assetId: string) {

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { ContractAgreementsPage } from './pages/contract-agreements-page';
 import { MAX_ITEMS } from '@/constants/lists';
+import { dataplaneAddress } from './utils/dataplane-address';
 
 test.describe("Contract Agreements Page Tests", () => {
   let agreementsPage: ContractAgreementsPage;
@@ -45,6 +46,51 @@ test.describe("Contract Agreements Page Tests", () => {
       await agreementsPage.submitTransfer();
       const successMessage = page.getByText('Transfer Process Initiated Successfully');
       await expect(successMessage).toBeVisible();
+    });
+
+    test("Sends only data address fields for an HTTP Push transfer with additional headers", async ({ page }) => {
+      await agreementsPage.filterByConsumer();
+      const agreementCards = await agreementsPage.getLoadedAgreementCards();
+      await agreementCards.first().click();
+
+      await agreementsPage.initiateTransfer();
+      await agreementsPage.fillHttpURL();
+      await agreementsPage.addAdditionalHeaders();
+
+      const requestBody = agreementsPage.waitForTransferRequestBody();
+      await agreementsPage.submitTransfer();
+
+      expect(dataplaneAddress(await requestBody)).toEqual({
+        type: "HttpData",
+        method: "POST",
+        baseUrl: "https://google.com",
+        "header:Custom-Header": "HeaderValue",
+      });
+      await expect(page.getByText('Transfer Process Initiated Successfully')).toBeVisible();
+    });
+
+    test("Sends only data address fields for an HTTP Push transfer with auth and additional headers", async ({ page }) => {
+      await agreementsPage.filterByConsumer();
+      const agreementCards = await agreementsPage.getLoadedAgreementCards();
+      await agreementCards.first().click();
+
+      await agreementsPage.initiateTransfer();
+      await agreementsPage.fillHttpURL();
+      await agreementsPage.addAuthHeaders();
+      await agreementsPage.addAdditionalHeaders();
+
+      const requestBody = agreementsPage.waitForTransferRequestBody();
+      await agreementsPage.submitTransfer();
+
+      expect(dataplaneAddress(await requestBody)).toEqual({
+        type: "HttpData",
+        method: "POST",
+        baseUrl: "https://google.com",
+        authKey: "Authorization",
+        authCode: "Bearer token123",
+        "header:Custom-Header": "HeaderValue",
+      });
+      await expect(page.getByText('Transfer Process Initiated Successfully')).toBeVisible();
     });
 
     test("Displays agreement details and initiate S3 Push transfer processes", async ({ page }) => {
