@@ -1,7 +1,7 @@
 import { proxyConnectorManagement } from "@/constants/proxy";
 import { useParticipantConnectorState } from "@/hooks/use-participant-connector-state";
 import { T } from "@/i18n";
-import { EnrichedContractAgreement } from "@/types/enriched-contract-agreement";
+import type { EnrichedContractAgreement } from "@/types/enriched-contract-agreement";
 import { formatDateTimeAgo } from "@/utilities/date";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import FileDownloadOffIcon from "@mui/icons-material/FileDownloadOff";
@@ -34,10 +34,7 @@ export default function ContractAgreementCard({
   onClick,
 }: ContractAgreementCard) {
   const { connector } = useParticipantConnectorState();
-  const contractAgreement = Object.assign(
-    new EnrichedContractAgreement(),
-    _contractAgreement,
-  );
+  const contractAgreement = _contractAgreement as EnrichedContractAgreement;
   const assetTitle = contractAgreement.assetTitle || contractAgreement.assetId;
 
   const isConsumer = contractAgreement.consumerId === connector?.id;
@@ -48,7 +45,7 @@ export default function ContractAgreementCard({
 
   return (
     <ContractAgreementView
-      id={contractAgreement.id}
+      id={contractAgreement["@id"]}
       managementUrl={proxyConnectorManagement}
     >
       <ContractAgreementView.Loading

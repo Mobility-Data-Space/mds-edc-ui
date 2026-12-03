@@ -299,7 +299,7 @@ export async function initiate_transfers(
   );
 
   const contractAgreement = await client.management.contractAgreements.get(
-    contractNegotiation.contractAgreementId,
+    contractNegotiation.contractAgreementId as string,
   );
 
   const transferProcessInput = {
@@ -354,7 +354,7 @@ export async function initiate_consumer_transfer(
   const contractNegotiation =
     await client.management.contractNegotiations.get(negotiation.id);
   const contractAgreement = await client.management.contractAgreements.get(
-    contractNegotiation.contractAgreementId,
+    contractNegotiation.contractAgreementId as string,
   );
 
   const transfer = await client.management.transferProcesses.initiate({

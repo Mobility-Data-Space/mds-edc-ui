@@ -23,7 +23,7 @@ export const contractAgreementFieldsToShow = (
     },
     {
       label: "contractAgreements.contractAgreementId",
-      value: contractAgreement.id,
+      value: contractAgreement["@id"],
       icon: "category",
     },
     {

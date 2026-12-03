@@ -181,7 +181,9 @@ export default function CatalogPage() {
             counterPartyAddressWithDsp2025_1(counterPartyAddress),
         });
         setCatalogParticipantId(
-          getId(catalog["https://w3id.org/dspace/2025/1/participantId"]) ?? "",
+          catalog.participantId ??
+            getId(catalog["https://w3id.org/dspace/2025/1/participantId"]) ??
+            "",
         );
         setHasBadUrlError(false);
       } catch (error) {

@@ -30,7 +30,7 @@ export const createTransferProcessRequest = (
     (dataDestination.isPull ? TRANSFER_TYPE_PULL : TRANSFER_TYPE_PUSH);
 
   transferProcess.counterPartyAddress = counterPartyAddress;
-  transferProcess.contractId = agreement.contractId;
+  transferProcess.contractId = agreement.contractId as string;
   transferProcess.transferType = transferType;
 
   if (!dataDestination.isPull) {

@@ -40,7 +40,13 @@ import { Asset } from "@think-it-labs/edc-connector-client";
 import { readValue } from "@think-it-labs/edc-connector-ui/json-ld";
 import { DataAddressTypes } from "@/utilities/data-address";
 import { dateToString } from "@/utilities/date";
-import { getId, getLiteral } from "@/jsonld/accessors";
+import {
+  first,
+  getId,
+  getLiteral,
+  literals,
+  withFullIris,
+} from "@/jsonld/accessors";
 
 const temporalCoverageValue = ([start, end]: [string, string]) => {
   if (!start && !end) {
@@ -63,13 +69,13 @@ export const assetGeneralFieldsToShow = (
   participantId: string,
   connectorEndpoint: string,
 ): FieldShowProps[] => {
+  asset = { ...asset, properties: withFullIris(asset.properties) };
   const assetLanguage = readValue(asset.properties, ASSET_LANGUAGE);
 
   const properties = removeJsonLdSchemaFromProperties(asset.properties);
-  const additionalProperties = readValue(
-    properties,
-    "additionalProperties",
-  )?.[0];
+  const additionalProperties = first(
+    readValue(properties, "additionalProperties"),
+  );
 
   const manualApproval = readValue(additionalProperties, "manual_approval");
   const emptyValue = "-";
@@ -147,6 +153,7 @@ export const assetGeneralFieldsToShow = (
 };
 
 const assetAdvancedFieldsToShow = (asset: Asset): FieldShowProps[] => {
+  asset = { ...asset, properties: withFullIris(asset.properties) };
   const advancedFields = [];
   const assetTitle = readValue(asset.properties, ASSET_TITLE) || "";
 
@@ -166,7 +173,7 @@ const assetAdvancedFieldsToShow = (asset: Asset): FieldShowProps[] => {
     asset.properties,
     ASSET_ADVANCED_INFO_MOBILITY_THEME,
   );
-  const mobilityTheme = mobilityThemeArray && mobilityThemeArray[0];
+  const mobilityTheme = first(mobilityThemeArray);
   const dataCategory = readValue(
     mobilityTheme,
     ASSET_ADVANCED_INFO_DATA_CATEGORY,
@@ -190,7 +197,7 @@ const assetAdvancedFieldsToShow = (asset: Asset): FieldShowProps[] => {
     });
   }
   const dataModel = readValue(
-    asset.properties?.[ASSET_ADVANCED_INFO_DATA_MODEL]?.[0],
+    first(asset.properties?.[ASSET_ADVANCED_INFO_DATA_MODEL]),
     ASSET_ADVANCED_INFO_DATA_MODEL_ID,
   );
   if (dataModel) {
@@ -211,8 +218,9 @@ const assetAdvancedFieldsToShow = (asset: Asset): FieldShowProps[] => {
       value: geoReferenceMethod,
     });
   }
-  const geoLocationNode =
-    asset.properties?.[ASSET_ADVANCED_INFO_GEO_LOCATION]?.[0];
+  const geoLocationNode = first(
+    asset.properties?.[ASSET_ADVANCED_INFO_GEO_LOCATION],
+  );
   const geoLocation = readValue(
     geoLocationNode,
     ASSET_ADVANCED_INFO_GEO_LOCATION_LABEL,
@@ -225,9 +233,9 @@ const assetAdvancedFieldsToShow = (asset: Asset): FieldShowProps[] => {
     });
   }
 
-  const nutsLocations = (
-    geoLocationNode?.[ASSET_ADVANCED_INFO_GEO_LOCATION_NUTS] || []
-  ).map((nuts: { "@value": string }) => nuts["@value"]);
+  const nutsLocations = literals(
+    geoLocationNode?.[ASSET_ADVANCED_INFO_GEO_LOCATION_NUTS],
+  );
   if (nutsLocations.length) {
     advancedFields.push({
       icon: "location_on",
@@ -246,9 +254,9 @@ const assetAdvancedFieldsToShow = (asset: Asset): FieldShowProps[] => {
       value: sovereignLegalName,
     });
   }
-  const dataSampleUrls = (
-    asset.properties[ASSET_ADVANCED_INFO_DATA_SAMPLE_URLS] || []
-  ).map((dataSample: { "@value": string }) => dataSample["@value"]);
+  const dataSampleUrls = literals(
+    asset.properties[ASSET_ADVANCED_INFO_DATA_SAMPLE_URLS],
+  );
 
   if (dataSampleUrls?.length) {
     advancedFields.push({
@@ -261,11 +269,13 @@ const assetAdvancedFieldsToShow = (asset: Asset): FieldShowProps[] => {
     });
   }
 
-  const referenceFileUrls = asset.properties?.[
-    ASSET_ADVANCED_INFO_DATA_MODEL
-  ]?.[0]?.[ASSET_ADVANCED_INFO_DATA_MODEL_SCHEMA]?.[0]?.[
-    ASSET_ADVANCED_INFO_REFERENCE_FILE_URLS
-  ]?.map((fileUrl: { "@value": string }) => fileUrl["@value"]);
+  const referenceFileUrls = literals(
+    first(
+      first(asset.properties?.[ASSET_ADVANCED_INFO_DATA_MODEL])?.[
+        ASSET_ADVANCED_INFO_DATA_MODEL_SCHEMA
+      ],
+    )?.[ASSET_ADVANCED_INFO_REFERENCE_FILE_URLS],
+  );
 
   if (referenceFileUrls?.length) {
     advancedFields.push({
@@ -313,11 +323,11 @@ const assetAdvancedFieldsToShow = (asset: Asset): FieldShowProps[] => {
   );
 
   const startDate = readValue(
-    temporalCoverage?.[0],
+    first(temporalCoverage),
     `${CONTEXT_DCAT.value}startDate`,
   );
   const endDate = readValue(
-    temporalCoverage?.[0],
+    first(temporalCoverage),
     `${CONTEXT_DCAT.value}endDate`,
   );
 
@@ -357,11 +367,12 @@ export const assetDataAddressFieldsTitle = (asset: Asset) => {
 export const assetDataAddressFieldsToShow = (
   asset: Asset,
 ): FieldShowProps[] => {
-  const properties = removeJsonLdSchemaFromProperties(asset.properties);
-  const additionalProperties = readValue(
-    properties,
-    "additionalProperties",
-  )?.[0];
+  const properties = removeJsonLdSchemaFromProperties(
+    withFullIris(asset.properties),
+  );
+  const additionalProperties = first(
+    readValue(properties, "additionalProperties"),
+  );
   const onrequest = readValue(additionalProperties, "onrequest") == "true";
 
   if (onrequest) {

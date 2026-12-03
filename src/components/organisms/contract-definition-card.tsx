@@ -25,7 +25,7 @@ export interface ContractDefinitionCardProps {
 
 function getAssets(contractDefinition: ContractDefinition): string[] {
   const cleanContractDefinition = removeJsonLdSchemaFromProperties(contractDefinition);
-  return (cleanContractDefinition?.assetsSelector || [])
+  return [cleanContractDefinition?.assetsSelector ?? []].flat()
     .map((constraint: Constraint) =>
       getLiteral(constraint.operandRight || constraint.rightOperand) ?? ""
     );

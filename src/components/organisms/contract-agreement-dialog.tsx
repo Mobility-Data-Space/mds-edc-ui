@@ -4,7 +4,7 @@ import ContractAgreementTerminateDialog from "@/components/organisms/contract-ag
 import { TransferFormDialog } from "@/components/organisms/transfer-form-dialog";
 import { TERMINATION_REASON_BY_USER } from "@/constants/contract-agreement";
 import { T } from "@/i18n";
-import { EnrichedContractAgreement } from "@/types/enriched-contract-agreement";
+import type { EnrichedContractAgreement } from "@/types/enriched-contract-agreement";
 import { datasetToAsset } from "@/utilities/catalog";
 import { fetchNegotiationCounterparty } from "@/utilities/negotiation-counterparty";
 import {
@@ -53,10 +53,8 @@ export default function ContractAgreementDialog({
   onTerminateSuccess = () => { },
   onInitSuccess = () => { },
 }: ContractAgreementDialogProps) {
-  const contractAgreement = Object.assign(
-    new EnrichedContractAgreement(),
-    _contractAgreement,
-  );
+  const contractAgreement = _contractAgreement as EnrichedContractAgreement;
+  const contractAgreementId = contractAgreement["@id"];
 
   const canTransfer =
     participantId !== contractAgreement.providerId &&
@@ -101,7 +99,7 @@ export default function ContractAgreementDialog({
           counterPartyAddress: providerCounterPartyAddress,
         } = await fetchNegotiationCounterparty(
           managementUrl,
-          contractAgreement.id,
+          contractAgreementId,
         );
 
         setCounterPartyAddress(providerCounterPartyAddress);
@@ -136,12 +134,12 @@ export default function ContractAgreementDialog({
     showSnackbar,
     setCounterPartyAddress,
     contractAgreement.assetId,
-    contractAgreement.id,
+    contractAgreementId,
     contractAgreement.providerId,
   ]);
 
   const populateTransferProcesses = useCallback(() => {
-    if (!contractAgreement.id) {
+    if (!contractAgreementId) {
       return;
     }
     edcClient.management.transferProcesses
@@ -152,16 +150,16 @@ export default function ContractAgreementDialog({
             "@type": "Criterion",
             operandLeft: "contractId",
             operator: "=",
-            operandRight: contractAgreement.id,
+            operandRight: contractAgreementId,
           },
         ],
       })
       .then(setTransferProcesses);
-  }, [edcClient, contractAgreement.id]);
+  }, [edcClient, contractAgreementId]);
 
   useEffect(() => {
     populateTransferProcesses();
-  }, [edcClient, contractAgreement.id, populateTransferProcesses]);
+  }, [edcClient, contractAgreementId, populateTransferProcesses]);
 
   return (
     <>

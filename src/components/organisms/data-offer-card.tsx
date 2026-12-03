@@ -12,6 +12,7 @@ import Typography from "@mui/material/Typography";
 import { Dataset } from "@think-it-labs/edc-connector-client";
 import { readValue } from "@think-it-labs/edc-connector-ui/json-ld";
 import { clickableProps } from "@/utilities/a11y";
+import { literals, withFullIris } from "@/jsonld/accessors";
 
 export interface DataOfferCardProps {
   dataset: Dataset,
@@ -21,13 +22,14 @@ export interface DataOfferCardProps {
 }
 
 export default function DataOfferCard({ dataset, participantId, dataTestId, onClick = () => { } }: DataOfferCardProps) {
-  const assetTitle = readValue(dataset, ASSET_TITLE)
-  const keywords = dataset[ASSET_KEYWORDS] || [];
+  const properties = withFullIris(dataset);
+  const assetTitle = readValue(properties, ASSET_TITLE)
+  const keywords = literals(properties[ASSET_KEYWORDS]);
   const slicedKeywords = keywords.slice(0, 3);
   const remainingKeywordsCount = keywords.length - slicedKeywords.length;
 
-  const description = truncate(readValue(dataset, ASSET_DESCRIPTION), 200);
-  const version = readValue(dataset, ASSET_VERSION);
+  const description = truncate(readValue(properties, ASSET_DESCRIPTION), 200);
+  const version = readValue(properties, ASSET_VERSION);
 
   return (
     <Card className="w-full max-w-[300px]" {...clickableProps(onClick)} data-testid={dataTestId}>
@@ -50,8 +52,8 @@ export default function DataOfferCard({ dataset, participantId, dataTestId, onCl
 
         <div className="flex flex-wrap gap-2">
           {version && <Chip className="font-medium text-sm !cursor-default" clickable label={version} key={-1} color="primary" />}
-          {slicedKeywords.map((keyword: { "@value": string }, index: number) =>
-            <Chip className="font-medium text-sm !cursor-default" clickable label={keyword["@value"]} key={index} />
+          {slicedKeywords.map((keyword: string, index: number) =>
+            <Chip className="font-medium text-sm !cursor-default" clickable label={keyword} key={index} />
           )}
           {remainingKeywordsCount <= 0 ? "" : <Chip className="font-medium text-sm !cursor-default" clickable label={`+${remainingKeywordsCount}`} key={slicedKeywords.length} />}
         </div>

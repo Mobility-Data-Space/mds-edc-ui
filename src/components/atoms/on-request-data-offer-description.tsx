@@ -1,3 +1,4 @@
+import { first, withFullIris } from "@/jsonld/accessors";
 import { T, useTranslator } from "@/i18n";
 import { removeJsonLdSchemaFromProperties } from "@/utilities/catalog";
 import Typography from "@mui/material/Typography";
@@ -11,9 +12,11 @@ export function OnRequestDataOfferDescription({
 }: {
   asset: Asset;
 }): React.ReactElement {
-  const properties = removeJsonLdSchemaFromProperties(asset.properties);
+  const properties = removeJsonLdSchemaFromProperties(
+    withFullIris(asset.properties),
+  );
   const additionalProperties = readValue(properties, "additionalProperties");
-  const onrequest = readValue(additionalProperties?.[0], "onrequest") == "true";
+  const onrequest = readValue(first(additionalProperties), "onrequest") == "true";
 
   const { translator } = useTranslator();
 

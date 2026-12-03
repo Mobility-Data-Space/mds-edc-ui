@@ -16,7 +16,8 @@ import {
   AUTH_HEADER_TYPE_VAULT_SECRET,
   resolveAuthHeaderType,
 } from "@/jsonld/asset";
-import { CONTEXT_EDC, contextWithNoPrefixToCompact } from "@/jsonld/context";
+import { CONTEXT_EDC } from "@/jsonld/context";
+import { withFullIris } from "@/jsonld/accessors";
 import { EDC_ID_FIELD } from "@/utilities/data-offer";
 import { removeEmptyCollections, removeEmptyFields } from "@/utilities/form";
 import { uid } from "@/utilities/utilities";
@@ -25,7 +26,6 @@ import {
   AssetInput,
   DataAddress,
 } from "@think-it-labs/edc-connector-client";
-import jsonld from "jsonld";
 import { DataAddressTypes } from "@/utilities/data-address";
 import { dateToISO, dateToString } from "@/utilities/date";
 import {
@@ -217,17 +217,11 @@ export const assetDataplaneProperty = (asset: Asset, key: string) => {
 };
 
 export const assetToAssetInput = async (asset: Asset) => {
-  const removedJsonLd = await jsonld.compact(
-    asset,
-    contextWithNoPrefixToCompact,
-  );
   // deep copy: the nested defaults are mutated below
   const defaults = structuredClone(defaultCreateAssetFormData);
   const properties: AssetProperties = {
     ...defaults.properties,
-    ...(removedJsonLd[
-      "https://w3id.org/edc/v0.0.1/ns/properties"
-    ] as Partial<AssetProperties>),
+    ...(withFullIris(asset.properties) as Partial<AssetProperties>),
   };
   // Short keys for the form; the connector stores them EDC-expanded.
   const dataplaneProperties = {
@@ -337,8 +331,8 @@ export const assetToAssetInput = async (asset: Asset) => {
   }
   return {
     "@type": "Asset",
-    "@id": removedJsonLd["@id"],
-    properties: { ...properties, "@id": removedJsonLd["@id"] },
+    "@id": asset["@id"],
+    properties: { ...properties, "@id": asset["@id"] },
     dataplaneMetadata: {
       "@type": "DataplaneMetadata",
       properties: dataplaneProperties,

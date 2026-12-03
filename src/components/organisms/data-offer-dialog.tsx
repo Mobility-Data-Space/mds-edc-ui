@@ -4,7 +4,8 @@ import AssetDetails from "@/components/organisms/asset-details";
 import DataOfferDetails from "@/components/organisms/data-offer-details";
 import { T } from "@/i18n";
 import { ASSET_TITLE } from "@/jsonld/asset";
-import { datasetToAsset, HAS_POLICY, removeJsonLdSchemaFromProperties } from "@/utilities/catalog";
+import { datasetToAsset, removeJsonLdSchemaFromProperties } from "@/utilities/catalog";
+import { first } from "@/jsonld/accessors";
 import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from "@mui/material";
 import Typography from "@mui/material/Typography";
 import { Dataset } from "@think-it-labs/edc-connector-client";
@@ -25,10 +26,10 @@ interface DataOfferDialogProps {
 
 export default function DataOfferDialog({ open, onClose, dataset, participantId, counterPartyAddress, assetIsOwned = true, contentStyle = {}, onNegotiateSuccess, dataTestId = "data-offer-dialog" }: DataOfferDialogProps) {
   const id = dataset["@id"];
-  const title = readValue(dataset, ASSET_TITLE) || "";
+  const title = readValue(datasetToAsset(dataset).properties, ASSET_TITLE) || "";
 
   const properties = removeJsonLdSchemaFromProperties(datasetToAsset(dataset).properties);
-  const additionalProperties = readValue(properties, "additionalProperties")?.[0] ;
+  const additionalProperties = first(readValue(properties, "additionalProperties"));
   const onrequest = readValue(additionalProperties, "onrequest") == "true";
 
   const openEmail = (e: MouseEvent) => {
@@ -72,7 +73,7 @@ export default function DataOfferDialog({ open, onClose, dataset, participantId,
               assetId={dataset["@id"]}
               participantId={participantId}
               counterPartyAddress={counterPartyAddress}
-              offers={dataset[HAS_POLICY]}
+              offers={[dataset.hasPolicy ?? []].flat()}
               assetIsOwned={assetIsOwned}
               onNegotiateSuccess={onNegotiateSuccess}
             />
