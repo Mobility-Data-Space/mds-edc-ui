@@ -1,4 +1,4 @@
-FROM node:26.13.1-alpine AS base
+FROM node:26.15.0-alpine AS base
 RUN apk upgrade --no-cache
 
 # Install dependencies only when needed
