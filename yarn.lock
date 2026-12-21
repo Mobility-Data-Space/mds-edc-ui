@@ -712,7 +712,7 @@
     prop-types "^15.8.1"
     react-is "^19.2.3"
 
-"@mui/utils@^9.5.0":
+"@mui/utils@^9.6.0":
   version "9.6.0"
   resolved "https://registry.yarnpkg.com/@mui/utils/-/utils-9.6.0.tgz#5b94515452077237f8713685416bacc5c2535917"
   integrity sha512-npPzDfUoo6f5BweKMmyXgMHJs1JZKn+GhUSJhpolMAlQpjRc8yk+eJbHW2ZRfWEml1kt2ZjDJSoC0TGU3l12yw==
@@ -724,27 +724,27 @@
     prop-types "^15.8.1"
     react-is "^19.3.0"
 
-"@mui/x-date-pickers@^9.18.0":
-  version "9.18.0"
-  resolved "https://registry.yarnpkg.com/@mui/x-date-pickers/-/x-date-pickers-9.18.0.tgz#de638540fc915918855b290f66cf0af52b45120f"
-  integrity sha512-Tm85SkZuzJa4JXSczItG7VOaBD9TvuEEgSiQDLv+AYfq1IRIRIioUQf4IyyI3wFTb1FYCH9hqi7xI1Pcjyw1tQ==
+"@mui/x-date-pickers@^9.20.0":
+  version "9.20.0"
+  resolved "https://registry.yarnpkg.com/@mui/x-date-pickers/-/x-date-pickers-9.20.0.tgz#4b0db871545608a3caccee3558e75360da679f5a"
+  integrity sha512-4ZxWPf79VLsEkOKA7D0aRwQlQdvAA753cdwXx6N+X/FvO8Fadw2Mfx3ita9QN3VT1n9b3zfUNf9qNUosQQ52xA==
   dependencies:
     "@babel/runtime" "^7.29.7 || ^8.0.0"
-    "@mui/utils" "^9.5.0"
-    "@mui/x-internals" "9.18.0"
+    "@mui/utils" "^9.6.0"
+    "@mui/x-internals" "9.19.0"
     "@types/react-transition-group" "^4.4.12"
     clsx "^2.1.1"
     prop-types "^15.8.1"
     react-transition-group "^4.4.5"
 
-"@mui/x-internals@9.18.0":
-  version "9.18.0"
-  resolved "https://registry.yarnpkg.com/@mui/x-internals/-/x-internals-9.18.0.tgz#4a5da56dc25309b3ab79b6988a74cebaf100d343"
-  integrity sha512-6gdqj9FjwmnIeqxX63ZL0eGIiLVNxusn4x6GCVQNZ7Unor3DepzRea4cKh8g0NPuUbeXV7yqTzv5sOcwkkAoCQ==
+"@mui/x-internals@9.19.0":
+  version "9.19.0"
+  resolved "https://registry.yarnpkg.com/@mui/x-internals/-/x-internals-9.19.0.tgz#b11fb2ff51e3983c27b1d8421fa29154cae6c062"
+  integrity sha512-iIRubpLLjB10X7pYcNmDi9OPHgZklLU0JPE0q7WfXSKP7NaAv1lo1lFjLVVGkSzXOa53wr4fMrMkVoQXeWK30Q==
   dependencies:
     "@babel/runtime" "^7.29.7 || ^8.0.0"
     "@base-ui/utils" "^0.5.0"
-    "@mui/utils" "^9.5.0"
+    "@mui/utils" "^9.6.0"
 
 "@napi-rs/wasm-runtime@^0.2.11":
   version "0.2.12"
